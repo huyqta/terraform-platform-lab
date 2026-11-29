@@ -1,0 +1,12 @@
+project_id    = "replace-with-your-lab-project"
+region        = "us-central1"
+zone          = "us-central1-a"
+operator_cidr = "192.0.2.1/32"
+
+# Điền giá trị từ terraform output -json network trong starter/03-network.
+network = {
+  id                 = "projects/YOUR_PROJECT/global/networks/tpl-lab"
+  subnet_id          = "projects/YOUR_PROJECT/regions/us-central1/subnetworks/tpl-lab"
+  pod_range_name     = "pods"
+  service_range_name = "services"
+}

@@ -1,0 +1,1166 @@
+{
+  "schema_version": "1.2",
+  "project_id": "terraform-platform-lab",
+  "domain": [
+    "Terraform",
+    "Google Cloud",
+    "Kubernetes",
+    "Quan sát hệ thống"
+  ],
+  "content_language": "vi",
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Cú pháp Terraform và lab Cloud Storage đầu tiên",
+      "schedule": "Tuần 1",
+      "gate": "Tự đọc được plan, kiểm thử local và tạo rồi dọn bucket riêng tư."
+    },
+    {
+      "id": "M2",
+      "title": "State, quyền, mã hóa và module mạng",
+      "schedule": "Tuần 2",
+      "gate": "State được khóa và tách root. Có bằng chứng quyền IAM, mã hóa và subnet."
+    },
+    {
+      "id": "M3",
+      "title": "Cloud NAT, Artifact Registry và GKE",
+      "schedule": "Tuần 3–4",
+      "gate": "Pod sẵn sàng, Lens đọc được cluster và Internet egress dùng IP NAT."
+    },
+    {
+      "id": "M4",
+      "title": "Service LoadBalancer, Ingress và Gateway",
+      "schedule": "Tuần 4–5",
+      "gate": "Ba đường truy cập được thử theo phiên và load balancer được đối soát sau dọn."
+    },
+    {
+      "id": "M5",
+      "title": "Cloud SQL, Persistent Disk và Filestore",
+      "schedule": "Tuần 5–6",
+      "gate": "Truy vấn private thành công, marker bền vững và chia sẻ được qua hai node."
+    },
+    {
+      "id": "M6",
+      "title": "Cloud Logging và Cloud Monitoring",
+      "schedule": "Tuần 6–7",
+      "gate": "Log có request_id, metric đếm lỗi, dashboard có số liệu và incident được quan sát."
+    },
+    {
+      "id": "M7",
+      "title": "Pub/Sub, Dataflow và BigQuery",
+      "schedule": "Tuần 7–8",
+      "gate": "Sự kiện giả có mặt trong BigQuery và Dataflow dừng theo runbook."
+    },
+    {
+      "id": "M8",
+      "title": "Vận hành Terraform nâng cao và capstone",
+      "schedule": "Tuần 8–10",
+      "gate": "Refactor an toàn, workflow kiểm tra chạy được, demo và teardown có bằng chứng."
+    }
+  ],
+  "issues": [
+    {
+      "id": "TPL-01",
+      "title": "Nền tảng và thuật ngữ",
+      "milestone": "M1",
+      "depends_on": [],
+      "learning_objectives": [
+        "Giải thích khai báo, trạng thái và đồ thị Terraform"
+      ],
+      "steps": [
+        "Đọc docs/glossary.md",
+        "Vẽ biến → resource → output cho hai thành phần API và worker",
+        "Dự đoán plan khi thêm một thành phần, đổi thứ tự và đổi khóa",
+        "Giải thích lý do việc đổi khóa có thể tạo địa chỉ state mới"
+      ],
+      "deliverables": [
+        "Sơ đồ và ba dự đoán plan"
+      ],
+      "acceptance_criteria": [
+        "Giải thích đúng resource address, plan, apply, state và drift bằng ví dụ trên"
+      ],
+      "verification": [
+        "Đối chiếu bảng đáp án trong issue sau khi tự trả lời"
+      ],
+      "estimated_hours": 1.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m1"
+      ],
+      "knowledge": [
+        "Nền tảng và thuật ngữ",
+        "Giải thích khai báo, trạng thái và đồ thị Terraform"
+      ],
+      "troubleshooting": [
+        "Nhầm file .tf với state → mô tả lần lượt mong muốn và liên kết đến đối tượng thật"
+      ],
+      "reflection": "Ai quyết định thứ tự tạo khi tên bucket xuất hiện trong tham chiếu?",
+      "kind": "foundations",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-02",
+      "title": "Chuẩn bị môi trường và chạy smoke test",
+      "milestone": "M1",
+      "depends_on": [
+        "TPL-01"
+      ],
+      "learning_objectives": [
+        "Cài công cụ và xác nhận đúng project thử nghiệm"
+      ],
+      "steps": [
+        "Đọc docs/environment.md và lưu phiên bản công cụ",
+        "Đặt PROJECT_ID, REGION và ZONE, kiểm tra ngày hết hạn credit và quota",
+        "Chạy init, validate và test trong starter/01-local",
+        "Xác nhận danh tính gcloud và ADC riêng trước khi chạy lab cloud"
+      ],
+      "deliverables": [
+        "Bản ghi phiên bản và phạm vi project đã che thông tin"
+      ],
+      "acceptance_criteria": [
+        "Smoke test local xanh và xác định được project trial trước khi apply cloud"
+      ],
+      "verification": [
+        "terraform test -no-color",
+        "gcloud projects describe \"$PROJECT_ID\" --format='value(projectId)'"
+      ],
+      "estimated_hours": 2.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m1"
+      ],
+      "knowledge": [
+        "Chuẩn bị môi trường và chạy smoke test",
+        "Cài công cụ và xác nhận đúng project thử nghiệm"
+      ],
+      "troubleshooting": [
+        "403 → phân biệt lỗi xác thực, vai trò IAM, trạng thái API và quota đã hết"
+      ],
+      "reflection": "Tại sao gcloud auth login và application-default login phục vụ hai đường xác thực khác nhau?",
+      "kind": "environment",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-03",
+      "title": "Viết HCL và dự đoán Terraform plan",
+      "milestone": "M1",
+      "depends_on": [
+        "TPL-02"
+      ],
+      "learning_objectives": [
+        "Tự viết biến có kiểu, validation, for_each và output"
+      ],
+      "steps": [
+        "Tạo main.tf mới rồi làm từng block trong starter/01-local",
+        "Chạy plan có lưu file, apply đúng file và kiểm tra output",
+        "Thêm scheduler vào components rồi đọc plan",
+        "Đảo thứ tự giá trị đầu vào và chạy plan lần nữa",
+        "Dọn local state bằng terraform destroy sau phần đối chiếu"
+      ],
+      "deliverables": [
+        "main.tf tự viết và bản tóm tắt hai plan"
+      ],
+      "acceptance_criteria": [
+        "Thêm scheduler chỉ tạo một địa chỉ mới, đảo thứ tự không đổi tài nguyên"
+      ],
+      "verification": [
+        "terraform output -json names",
+        "terraform plan -detailed-exitcode"
+      ],
+      "estimated_hours": 2.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m1"
+      ],
+      "knowledge": [
+        "Viết HCL và dự đoán Terraform plan",
+        "Tự viết biến có kiểu, validation, for_each và output"
+      ],
+      "troubleshooting": [
+        "Mã thoát 2 từ detailed-exitcode nghĩa là có thay đổi chờ áp dụng"
+      ],
+      "reflection": "Khi nào dùng for_each tốt hơn count?",
+      "kind": "lab",
+      "verification_status": "verified",
+      "verification_evidence": "evidence/verification.md"
+    },
+    {
+      "id": "TPL-04",
+      "title": "Dựng bucket Cloud Storage đầu tiên",
+      "milestone": "M1",
+      "depends_on": [
+        "TPL-03"
+      ],
+      "learning_objectives": [
+        "Viết resource Google có quyền truy cập riêng tư"
+      ],
+      "steps": [
+        "Mở starter/02-bucket, điền terraform.tfvars từ file mẫu",
+        "Chạy thử terraform test rồi mới lập plan cloud",
+        "Cloud apply, tải tệp marker giả và đọc lại",
+        "Xóa đúng marker rồi destroy, xác nhận bucket lab biến mất"
+      ],
+      "deliverables": [
+        "Bucket riêng tư, test mock và bằng chứng dọn tài nguyên"
+      ],
+      "acceptance_criteria": [
+        "Test mock xanh, đọc được marker đúng và bucket biến mất sau destroy"
+      ],
+      "verification": [
+        "gcloud storage buckets describe \"gs://$LAB_BUCKET\"",
+        "gcloud storage cat \"gs://$LAB_BUCKET/marker.txt\""
+      ],
+      "estimated_hours": 2.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m1"
+      ],
+      "knowledge": [
+        "Dựng bucket Cloud Storage đầu tiên",
+        "Viết resource Google có quyền truy cập riêng tư"
+      ],
+      "troubleshooting": [
+        "409 → tên bucket đã có toàn cầu, đổi hậu tố và kiểm tra lại plan"
+      ],
+      "reflection": "Mock provider chứng minh điều gì về cấu hình?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-05",
+      "title": "Bootstrap backend Cloud Storage",
+      "milestone": "M2",
+      "depends_on": [
+        "TPL-04"
+      ],
+      "learning_objectives": [
+        "Tách vòng đời backend và cấu hình remote state locking"
+      ],
+      "steps": [
+        "Tạo root bootstrap sở hữu bucket có versioning, chặn public và không force_destroy",
+        "Thêm backend gcs với bucket có sẵn và prefix riêng",
+        "Chạy init -migrate-state cho bucket ứng dụng hoặc resource local đã có state",
+        "Xác nhận state list và chạy lại plan, rồi ghi cách khôi phục khi migrate lỗi"
+      ],
+      "deliverables": [
+        "Root bootstrap và root dùng remote state"
+      ],
+      "acceptance_criteria": [
+        "State ở đúng prefix và plan sau migrate không thay đổi tài nguyên"
+      ],
+      "verification": [
+        "terraform state list",
+        "gcloud storage ls \"gs://$STATE_BUCKET/tf/lab/\""
+      ],
+      "estimated_hours": 2.5,
+      "labels": [
+        "terraform",
+        "guided",
+        "m2"
+      ],
+      "knowledge": [
+        "Bootstrap backend Cloud Storage",
+        "Tách vòng đời backend và cấu hình remote state locking"
+      ],
+      "troubleshooting": [
+        "Lỗi khóa → kiểm tra tiến trình đang giữ khóa, chỉ tháo khóa của phiên đã chết sau khi xác minh"
+      ],
+      "reflection": "Tại sao không xóa bucket backend cùng root tài nguyên ứng dụng?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-06",
+      "title": "Quyền IAM theo từng vai trò",
+      "milestone": "M2",
+      "depends_on": [
+        "TPL-05"
+      ],
+      "learning_objectives": [
+        "Tách quyền người triển khai, node và workload"
+      ],
+      "steps": [
+        "Viết google_service_account và google_project_iam_member cho vai trò cấp project cần thiết",
+        "Dùng google_storage_bucket_iam_member cấp quyền đọc riêng cho một bucket",
+        "Kiểm tra principal bằng impersonation khi đã cấp quyền giả lập phù hợp",
+        "So sánh đọc bucket được cấp và bucket đối chứng"
+      ],
+      "deliverables": [
+        "Ma trận principal–role–scope và hai kết quả kiểm tra"
+      ],
+      "acceptance_criteria": [
+        "Danh tính thử nghiệm đọc bucket được cấp và bị từ chối ở bucket đối chứng"
+      ],
+      "verification": [
+        "gcloud storage ls \"gs://$LAB_BUCKET\" --impersonate-service-account=\"$READER_SA\""
+      ],
+      "estimated_hours": 2.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m2"
+      ],
+      "knowledge": [
+        "Quyền IAM theo từng vai trò",
+        "Tách quyền người triển khai, node và workload"
+      ],
+      "troubleshooting": [
+        "403 ở cả hai bucket → kiểm tra Token Creator riêng với quyền Storage và đợi IAM đồng bộ"
+      ],
+      "reflection": "Khi nào IAM member ít ảnh hưởng hơn binding hoặc policy?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-07",
+      "title": "Quản lý khóa mã hóa bằng Cloud KMS",
+      "milestone": "M2",
+      "depends_on": [
+        "TPL-06"
+      ],
+      "learning_objectives": [
+        "Dựng key ring, crypto key và mã hóa bucket bằng khóa quản lý riêng"
+      ],
+      "steps": [
+        "Viết google_kms_key_ring và google_kms_crypto_key cùng vị trí bucket",
+        "Lấy service agent Cloud Storage rồi cấp roles/cloudkms.cryptoKeyEncrypterDecrypter ở cấp khóa",
+        "Chỉ áp dụng default KMS key sau IAM, tải object mới và đọc metadata",
+        "Dọn object và bucket thử nghiệm, ghi nhận vòng đời riêng của key ring và crypto key"
+      ],
+      "deliverables": [
+        "Root hoặc module mã hóa và metadata object đã rút gọn"
+      ],
+      "acceptance_criteria": [
+        "Object mới chỉ ra đúng Cloud KMS key và vẫn tải xuống được"
+      ],
+      "verification": [
+        "gcloud storage objects describe \"gs://$LAB_BUCKET/marker.txt\""
+      ],
+      "estimated_hours": 2.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m2"
+      ],
+      "knowledge": [
+        "Quản lý khóa mã hóa bằng Cloud KMS",
+        "Dựng key ring, crypto key và mã hóa bucket bằng khóa quản lý riêng"
+      ],
+      "troubleshooting": [
+        "PERMISSION_DENIED → kiểm tra đúng service agent, phạm vi IAM và vị trí khóa"
+      ],
+      "reflection": "Vì sao bật mã hóa mặc định không tự mã hóa lại mọi object cũ?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-08",
+      "title": "Module VPC và subnet cho GKE",
+      "milestone": "M2",
+      "depends_on": [
+        "TPL-06"
+      ],
+      "learning_objectives": [
+        "Viết module network có input/output rõ ràng"
+      ],
+      "steps": [
+        "Dựng custom VPC bằng google_compute_network và google_compute_subnetwork",
+        "Thêm secondary range có tên cho Pod và Service, bật Private Google Access",
+        "Viết validation hoặc check cho cấu hình và truyền output qua root",
+        "Đối chiếu dải địa chỉ trong Google Cloud"
+      ],
+      "deliverables": [
+        "Module network và bản đồ CIDR"
+      ],
+      "acceptance_criteria": [
+        "Subnet có đúng hai secondary ranges, root truyền tên range qua output"
+      ],
+      "verification": [
+        "gcloud compute networks subnets describe \"$SUBNET\" --region=\"$REGION\""
+      ],
+      "estimated_hours": 2.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m2"
+      ],
+      "knowledge": [
+        "Module VPC và subnet cho GKE",
+        "Viết module network có input/output rõ ràng"
+      ],
+      "troubleshooting": [
+        "Range bị chồng → kiểm tra primary range, secondary ranges và dải Private Services Access"
+      ],
+      "reflection": "Đâu là ranh giới phù hợp của module network?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-09",
+      "title": "Cloud Router và Cloud NAT",
+      "milestone": "M3",
+      "depends_on": [
+        "TPL-08"
+      ],
+      "learning_objectives": [
+        "Viết egress cho node không có địa chỉ công cộng"
+      ],
+      "steps": [
+        "Viết google_compute_router và google_compute_router_nat cùng region với subnet",
+        "Chọn subnet và ranges phù hợp cho NAT, bật log lỗi khi cần",
+        "Ghi plan rồi kiểm tra config Cloud NAT",
+        "Hoàn tất đối chứng egress ở issue 12 sau khi cluster chạy"
+      ],
+      "deliverables": [
+        "Terraform Cloud NAT và kế hoạch kiểm chứng egress"
+      ],
+      "acceptance_criteria": [
+        "Router và NAT ở đúng network, region, subnet, có bài đối chứng sau khi tạo cluster"
+      ],
+      "verification": [
+        "gcloud compute routers nats describe \"$NAT\" --router=\"$ROUTER\" --region=\"$REGION\""
+      ],
+      "estimated_hours": 2.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m3"
+      ],
+      "knowledge": [
+        "Cloud Router và Cloud NAT",
+        "Viết egress cho node không có địa chỉ công cộng"
+      ],
+      "troubleshooting": [
+        "Không egress → kiểm tra ranges, firewall, NAT và đường đi thực tế của Pod"
+      ],
+      "reflection": "Cloud NAT ảnh hưởng inbound traffic đến Gateway thế nào?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-10",
+      "title": "Artifact Registry và container health app",
+      "milestone": "M3",
+      "depends_on": [
+        "TPL-06"
+      ],
+      "learning_objectives": [
+        "Tách Terraform tạo registry khỏi build và push image"
+      ],
+      "steps": [
+        "Viết google_artifact_registry_repository ở chế độ Docker. Sau TPL-11, cấp quyền đọc repository cho node service account trước khi làm TPL-12",
+        "Chạy server.py và kiểm tra 200, 503 trước khi build",
+        "Cấu hình gcloud auth configure-docker cho host region",
+        "Build linux/amd64 nếu node dùng amd64, push và ghi image digest"
+      ],
+      "deliverables": [
+        "Terraform repository và tham chiếu image theo digest"
+      ],
+      "acceptance_criteria": [
+        "Image tồn tại trong Artifact Registry và fixture trả đúng mã phản hồi ở local"
+      ],
+      "verification": [
+        "gcloud artifacts docker images list \"$REGION-docker.pkg.dev/$PROJECT_ID/$REPO\" --include-tags"
+      ],
+      "estimated_hours": 1.5,
+      "labels": [
+        "terraform",
+        "guided",
+        "m3"
+      ],
+      "knowledge": [
+        "Artifact Registry và container health app",
+        "Tách Terraform tạo registry khỏi build và push image"
+      ],
+      "troubleshooting": [
+        "ImagePullBackOff → kiểm tra repo, digest, kiến trúc và quyền của danh tính node"
+      ],
+      "reflection": "Tại sao push image không nằm trong terraform apply?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-11",
+      "title": "GKE Standard zonal và Node Pool",
+      "milestone": "M3",
+      "depends_on": [
+        "TPL-09"
+      ],
+      "learning_objectives": [
+        "Dựng cluster riêng node pool, hạn chế quyền và tài nguyên chạy"
+      ],
+      "steps": [
+        "Viết google_container_cluster kiểu VPC-native với private nodes, secondary ranges và Workload Identity Federation for GKE",
+        "Viết google_container_node_pool riêng với một node để bắt đầu, node service account riêng và scope cloud-platform",
+        "Chọn release channel, thiết kế endpoint có đường truy cập từ máy chạy Terraform và Lens",
+        "Kiểm tra quota và plan trước khi tạo"
+      ],
+      "deliverables": [
+        "Root GKE và sơ đồ đường truy cập control plane"
+      ],
+      "acceptance_criteria": [
+        "Nodes Ready, Node Pool đúng cấu hình và node không có external IP"
+      ],
+      "verification": [
+        "kubectl get nodes -o wide",
+        "gcloud container node-pools list --cluster=\"$CLUSTER\" --zone=\"$ZONE\""
+      ],
+      "estimated_hours": 3.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m3"
+      ],
+      "knowledge": [
+        "GKE Standard zonal và Node Pool",
+        "Dựng cluster riêng node pool, hạn chế quyền và tài nguyên chạy"
+      ],
+      "troubleshooting": [
+        "Cluster có node nhưng kubectl timeout → kiểm tra đường truy cập endpoint và danh sách mạng được cấp phép"
+      ],
+      "reflection": "Vì sao private nodes và private control plane là hai quyết định riêng?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-12",
+      "title": "Pod, Deployment, Service và Lens",
+      "milestone": "M3",
+      "depends_on": [
+        "TPL-10",
+        "TPL-11"
+      ],
+      "learning_objectives": [
+        "Viết workload Terraform ở root riêng và xác minh từ trong cluster"
+      ],
+      "steps": [
+        "Tạo namespace, kubernetes_deployment_v1 và kubernetes_service_v1, dùng digest image và readiness/liveness /healthz",
+        "Chạy rollout status và port-forward trước khi mở public",
+        "Mở đúng kubeconfig trong Lens, đối chiếu Pod, events và logs với kubectl",
+        "Dùng Pod thử để kiểm tra egress qua NAT bằng endpoint ngoài Google và đối chiếu IP với NAT"
+      ],
+      "deliverables": [
+        "Root workload và ảnh Lens che thông tin nhạy cảm"
+      ],
+      "acceptance_criteria": [
+        "Deployment Ready, Service có endpoint và egress ra ngoài qua IP NAT"
+      ],
+      "verification": [
+        "kubectl -n lab rollout status deployment/health",
+        "curl -fsS http://127.0.0.1:8080/healthz"
+      ],
+      "estimated_hours": 3.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m3"
+      ],
+      "knowledge": [
+        "Pod, Deployment, Service và Lens",
+        "Viết workload Terraform ở root riêng và xác minh từ trong cluster"
+      ],
+      "troubleshooting": [
+        "Lens lỗi credential plugin → kiểm tra plugin trong PATH của ứng dụng và kubeconfig context"
+      ],
+      "reflection": "Khi nào readiness sai làm Service mất endpoint dù Pod vẫn Running?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-13",
+      "title": "Service LoadBalancer và Cloud Load Balancing",
+      "milestone": "M4",
+      "depends_on": [
+        "TPL-12"
+      ],
+      "learning_objectives": [
+        "Quan sát load balancer được controller sinh ra từ Service"
+      ],
+      "steps": [
+        "Tạo Service type LoadBalancer ngắn hạn và xem forwarding rule, địa chỉ và backend",
+        "Thử HTTP từ địa chỉ được cấp",
+        "Xóa Service và chờ tài nguyên load balancer của phiên lab biến mất",
+        "Lưu lại Service ClusterIP của workload"
+      ],
+      "deliverables": [
+        "Kết quả HTTP và danh sách tài nguyên trước/sau"
+      ],
+      "acceptance_criteria": [
+        "Endpoint công khai trả 200 và tài nguyên do Service tạo được dọn"
+      ],
+      "verification": [
+        "kubectl -n lab get service",
+        "gcloud compute forwarding-rules list --project=\"$PROJECT_ID\""
+      ],
+      "estimated_hours": 2.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m4"
+      ],
+      "knowledge": [
+        "Service LoadBalancer và Cloud Load Balancing",
+        "Quan sát load balancer được controller sinh ra từ Service"
+      ],
+      "troubleshooting": [
+        "EXTERNAL-IP pending → kiểm tra events, quota và chính sách project"
+      ],
+      "reflection": "Đâu là phần Kubernetes controller quản lý và đâu là phần Terraform sở hữu?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-14",
+      "title": "GKE Ingress và health check",
+      "milestone": "M4",
+      "depends_on": [
+        "TPL-13"
+      ],
+      "learning_objectives": [
+        "Viết Ingress cho ứng dụng HTTP và kiểm tra tuyến phía ngoài"
+      ],
+      "steps": [
+        "Tạo Service riêng cho Ingress và bật container-native load balancing khi bài lab cần",
+        "Viết kubernetes_ingress_v1 theo cấu hình controller GKE",
+        "Kiểm tra events, forwarded path và backend health",
+        "Dọn Ingress cùng Service chuyên dụng trước khi làm Gateway"
+      ],
+      "deliverables": [
+        "Ingress Terraform và bảng tuyến"
+      ],
+      "acceptance_criteria": [
+        "Route /healthz trả 200 qua Ingress và có kiểm chứng dọn load balancer"
+      ],
+      "verification": [
+        "kubectl -n lab describe ingress health",
+        "curl -fsS \"http://$INGRESS_IP/healthz\""
+      ],
+      "estimated_hours": 2.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m4"
+      ],
+      "knowledge": [
+        "GKE Ingress và health check",
+        "Viết Ingress cho ứng dụng HTTP và kiểm tra tuyến phía ngoài"
+      ],
+      "troubleshooting": [
+        "502 hoặc 503 → kiểm tra NEG, port, readiness và health check của load balancer"
+      ],
+      "reflection": "Tại sao Pod Ready chưa đảm bảo backend bên ngoài Healthy?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-15",
+      "title": "GKE Gateway API và HTTPRoute",
+      "milestone": "M4",
+      "depends_on": [
+        "TPL-14"
+      ],
+      "learning_objectives": [
+        "Dựng tuyến HTTP bằng Gateway API qua Terraform"
+      ],
+      "steps": [
+        "Bật Gateway API trên cluster và chờ GatewayClass trước khi plan kubernetes_manifest",
+        "Tạo Service riêng và Gateway dùng gke-l7-global-external-managed",
+        "Viết HTTPRoute và kiểm tra trạng thái Accepted, ResolvedRefs, Programmed ở đối tượng tương ứng",
+        "Gắn HealthCheckPolicy /healthz nếu cần và ghi lựa chọn Gateway so với Ingress"
+      ],
+      "deliverables": [
+        "Gateway, HTTPRoute và kết quả kiểm tra route"
+      ],
+      "acceptance_criteria": [
+        "Gateway Programmed, route Accepted và /healthz trả 200 qua IP Gateway"
+      ],
+      "verification": [
+        "kubectl -n lab describe gateway health",
+        "kubectl -n lab describe httproute health"
+      ],
+      "estimated_hours": 2.5,
+      "labels": [
+        "terraform",
+        "guided",
+        "m4"
+      ],
+      "knowledge": [
+        "GKE Gateway API và HTTPRoute",
+        "Dựng tuyến HTTP bằng Gateway API qua Terraform"
+      ],
+      "troubleshooting": [
+        "Terraform plan không tìm schema → kiểm tra control plane reachable và GatewayClass/CRD đã có trước plan"
+      ],
+      "reflection": "Gateway và HTTPRoute nên do các vai trò nào quản lý?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-16",
+      "title": "Cloud SQL PostgreSQL private IP",
+      "milestone": "M5",
+      "depends_on": [
+        "TPL-12"
+      ],
+      "learning_objectives": [
+        "Viết kết nối private từ GKE đến dữ liệu nghiệp vụ"
+      ],
+      "steps": [
+        "Viết google_compute_global_address cho Private Services Access và google_service_networking_connection",
+        "Viết google_sql_database_instance có ipv4_enabled=false và phụ thuộc kết nối private",
+        "Tạo database và IAM service-account user, cấp Cloud SQL Client và Instance User đúng phạm vi",
+        "Chạy Pod thử hoặc sidecar Cloud SQL Auth Proxy --private-ip --auto-iam-authn bằng workload identity",
+        "Dùng psql tạo bảng giả và chạy truy vấn"
+      ],
+      "deliverables": [
+        "Root database, một truy vấn thành công và xác nhận không public IP"
+      ],
+      "acceptance_criteria": [
+        "Pod truy vấn thành công qua proxy và database không có public IP"
+      ],
+      "verification": [
+        "gcloud sql instances describe \"$SQL_INSTANCE\"",
+        "psql -c 'SELECT current_user, 1'"
+      ],
+      "estimated_hours": 3.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m5"
+      ],
+      "knowledge": [
+        "Cloud SQL PostgreSQL private IP",
+        "Viết kết nối private từ GKE đến dữ liệu nghiệp vụ"
+      ],
+      "troubleshooting": [
+        "Proxy timeout → kiểm tra route; login failed → kiểm tra user IAM PostgreSQL và quyền trong database"
+      ],
+      "reflection": "Proxy tự tạo đường mạng private hay cần đường kết nối có sẵn?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-17",
+      "title": "Persistent Disk và vòng đời PersistentVolume",
+      "milestone": "M5",
+      "depends_on": [
+        "TPL-12"
+      ],
+      "learning_objectives": [
+        "Viết PVC dùng CSI và kiểm tra tính bền vững qua Pod replacement"
+      ],
+      "steps": [
+        "Xác nhận Compute Engine PD CSI driver trên GKE",
+        "Viết StorageClass với WaitForFirstConsumer và reclaim policy đã chọn",
+        "Viết PVC ReadWriteOnce và Pod writer, ghi marker rồi tạo lại Pod cùng claim",
+        "Dọn binding và đối chiếu disk Compute Engine tương ứng"
+      ],
+      "deliverables": [
+        "Terraform PVC, marker và bằng chứng dọn disk"
+      ],
+      "acceptance_criteria": [
+        "Marker vẫn tồn tại sau Pod replacement và disk được xử lý đúng reclaim policy"
+      ],
+      "verification": [
+        "kubectl -n lab get pvc",
+        "gcloud compute disks list --project=\"$PROJECT_ID\""
+      ],
+      "estimated_hours": 2.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m5"
+      ],
+      "knowledge": [
+        "Persistent Disk và vòng đời PersistentVolume",
+        "Viết PVC dùng CSI và kiểm tra tính bền vững qua Pod replacement"
+      ],
+      "troubleshooting": [
+        "PVC Pending trước khi có Pod là hành vi dự kiến với WaitForFirstConsumer"
+      ],
+      "reflection": "Vì sao ReadWriteOnce không đồng nghĩa với chỉ một Pod?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-18",
+      "title": "Filestore và volume chia sẻ",
+      "milestone": "M5",
+      "depends_on": [
+        "TPL-17"
+      ],
+      "learning_objectives": [
+        "Viết volume ReadWriteMany cho hai workload"
+      ],
+      "steps": [
+        "Xác nhận quota, mức dung lượng tối thiểu và giá tier ở region",
+        "Cấu hình Filestore CSI rồi tạo Filestore với google_filestore_instance",
+        "Gắn static PersistentVolume và PVC ReadWriteMany, match VPC và share metadata",
+        "Cho Pod A ghi rồi Pod B trên node khác đọc, thêm node tạm nếu cần",
+        "Dọn Pod, PVC/PV, instance và node bổ sung"
+      ],
+      "deliverables": [
+        "Root Filestore và log hai Pod trên hai node"
+      ],
+      "acceptance_criteria": [
+        "Hai Pod trên hai node dùng chung marker và instance được dọn"
+      ],
+      "verification": [
+        "kubectl -n lab get pods -o wide",
+        "gcloud filestore instances list --project=\"$PROJECT_ID\""
+      ],
+      "estimated_hours": 2.5,
+      "labels": [
+        "terraform",
+        "guided",
+        "m5"
+      ],
+      "knowledge": [
+        "Filestore và volume chia sẻ",
+        "Viết volume ReadWriteMany cho hai workload"
+      ],
+      "troubleshooting": [
+        "Mount timeout → kiểm tra network, firewall, export options, IP và tên share"
+      ],
+      "reflection": "Khi nào Cloud Storage phù hợp hơn Filestore?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-19",
+      "title": "Cloud Logging và log-based metric",
+      "milestone": "M6",
+      "depends_on": [
+        "TPL-15"
+      ],
+      "learning_objectives": [
+        "Tìm lỗi có cấu trúc và viết metric đếm lỗi ứng dụng"
+      ],
+      "steps": [
+        "Gọi /demo-error trên fixture hoặc port-forward, lấy request_id",
+        "Lọc log theo k8s_container và jsonPayload.request_id",
+        "Viết google_logging_metric theo dự án, namespace, container và status 503",
+        "Tạo lỗi mới sau khi metric có hiệu lực, đối chiếu Logs Explorer và Metrics Explorer"
+      ],
+      "deliverables": [
+        "Terraform log metric và log tương quan bằng request_id"
+      ],
+      "acceptance_criteria": [
+        "Có log 503 đúng request_id và metric tăng sau lỗi mới"
+      ],
+      "verification": [
+        "gcloud logging read 'resource.type=\"k8s_container\" AND jsonPayload.status=503' --project=\"$PROJECT_ID\" --limit=5"
+      ],
+      "estimated_hours": 2.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m6"
+      ],
+      "knowledge": [
+        "Cloud Logging và log-based metric",
+        "Tìm lỗi có cấu trúc và viết metric đếm lỗi ứng dụng"
+      ],
+      "troubleshooting": [
+        "Không có metric → thử filter trong Logs Explorer, kiểm tra kiểu JSON và độ trễ ingest"
+      ],
+      "reflection": "Vì sao không dùng request_id làm metric label?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-20",
+      "title": "Cloud Monitoring, dashboard và cảnh báo",
+      "milestone": "M6",
+      "depends_on": [
+        "TPL-19"
+      ],
+      "learning_objectives": [
+        "Viết uptime check, dashboard và cảnh báo có kiểm chứng"
+      ],
+      "steps": [
+        "Viết google_monitoring_uptime_check_config cho /healthz",
+        "Viết dashboard gồm uptime, lỗi, CPU và một chỉ số latency có dữ liệu",
+        "Viết alert policy cho lỗi hoặc uptime và notification channel đã xác nhận",
+        "Gây lỗi 503 có giới hạn hoặc chạy lỗi uptime riêng, chờ và ghi timeline mở/đóng incident"
+      ],
+      "deliverables": [
+        "Root observability, dashboard và incident timeline"
+      ],
+      "acceptance_criteria": [
+        "Có chuỗi tín hiệu Cloud Logging đến Monitoring, sự cố mở rồi hồi phục; ghi bằng chứng channel nếu đã nhận"
+      ],
+      "verification": [
+        "Ghi request_id, mốc UTC, incident ID và ảnh biểu đồ trước/sau"
+      ],
+      "estimated_hours": 3.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m6"
+      ],
+      "knowledge": [
+        "Cloud Monitoring, dashboard và cảnh báo",
+        "Viết uptime check, dashboard và cảnh báo có kiểm chứng"
+      ],
+      "troubleshooting": [
+        "Alert không mở → kiểm tra filter, aligner, window và số mẫu yêu cầu"
+      ],
+      "reflection": "Tại sao 503 ở /demo-error không làm uptime check /healthz thất bại?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-21",
+      "title": "Pub/Sub và BigQuery bằng Terraform",
+      "milestone": "M7",
+      "depends_on": [
+        "TPL-07"
+      ],
+      "learning_objectives": [
+        "Dựng nền tảng dữ liệu và kiểm tra hợp đồng schema"
+      ],
+      "steps": [
+        "Viết topic, subscription riêng cho pipeline, dataset cùng region và table theo event_id/event_type/event_ts",
+        "Đặt partition theo cột thời gian, quyền IAM publisher/subscriber và quyền dataset",
+        "Publish sự kiện giả có event_id duy nhất",
+        "Chạy dry-run truy vấn có bộ lọc partition để ghi bytes processed"
+      ],
+      "deliverables": [
+        "Root analytics và event contract"
+      ],
+      "acceptance_criteria": [
+        "Dataset, table, topic, subscription sẵn sàng và truy vấn hợp lệ"
+      ],
+      "verification": [
+        "gcloud pubsub topics describe \"$TOPIC\"",
+        "bq show \"$PROJECT_ID:$DATASET.$TABLE\""
+      ],
+      "estimated_hours": 2.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m7"
+      ],
+      "knowledge": [
+        "Pub/Sub và BigQuery bằng Terraform",
+        "Dựng nền tảng dữ liệu và kiểm tra hợp đồng schema"
+      ],
+      "troubleshooting": [
+        "Dataset location mismatch → truyền --location và xác nhận vị trí triển khai"
+      ],
+      "reflection": "Phân biệt quyền ghi table với quyền tạo BigQuery job.",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-22",
+      "title": "Dataflow streaming Pub/Sub đến BigQuery",
+      "milestone": "M7",
+      "depends_on": [
+        "TPL-21"
+      ],
+      "learning_objectives": [
+        "Quản lý tài nguyên phụ thuộc và vòng đời job có giới hạn"
+      ],
+      "steps": [
+        "Chọn bản classic template PubSub_Subscription_to_BigQuery cố định theo region và kiểm tra tham số",
+        "Viết worker service account quyền tối thiểu, staging bucket, network và giới hạn worker theo schema provider",
+        "Viết google_dataflow_job, chỉ chạy khi lab có cửa sổ thực hành",
+        "Publish event mới, query đúng event_id rồi drain hoặc cancel theo mục tiêu",
+        "Xác nhận job terminal trước khi dọn dữ liệu và network"
+      ],
+      "deliverables": [
+        "Job Terraform, kết quả BigQuery và bằng chứng job dừng"
+      ],
+      "acceptance_criteria": [
+        "Đọc được event_id đúng từ BigQuery và Dataflow hết trạng thái RUNNING"
+      ],
+      "verification": [
+        "gcloud dataflow jobs list --region=\"$REGION\" --project=\"$PROJECT_ID\"",
+        "Lọc BigQuery theo event_id và partition"
+      ],
+      "estimated_hours": 3.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m7"
+      ],
+      "knowledge": [
+        "Dataflow streaming Pub/Sub đến BigQuery",
+        "Quản lý tài nguyên phụ thuộc và vòng đời job có giới hạn"
+      ],
+      "troubleshooting": [
+        "Job không tiến triển → kiểm tra worker IAM, network, template và subscription backlog"
+      ],
+      "reflection": "Khi nào drain tốt hơn cancel và khi nào nên dùng subscription BigQuery trực tiếp?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-23",
+      "title": "Import, moved blocks và phát hiện drift",
+      "milestone": "M8",
+      "depends_on": [
+        "TPL-05",
+        "TPL-08"
+      ],
+      "learning_objectives": [
+        "Refactor Terraform mà không tạo lại tài nguyên"
+      ],
+      "steps": [
+        "Tạo một bucket giả dùng riêng để thực hành import",
+        "Viết import block và resource tương ứng, lập plan trước apply",
+        "Chuyển địa chỉ vào module với moved block",
+        "Tạo drift bằng thay đổi label có kiểm soát, so sánh plan thường và plan -refresh-only",
+        "Đưa cấu hình và tài nguyên về trạng thái nhất quán"
+      ],
+      "deliverables": [
+        "Bản ghi ba plan import, moved và drift"
+      ],
+      "acceptance_criteria": [
+        "Refactor không có create/destroy và giải thích được thao tác xử lý drift"
+      ],
+      "verification": [
+        "terraform show -no-color tfplan",
+        "terraform plan -refresh-only"
+      ],
+      "estimated_hours": 2.5,
+      "labels": [
+        "terraform",
+        "guided",
+        "m8"
+      ],
+      "knowledge": [
+        "Import, moved blocks và phát hiện drift",
+        "Refactor Terraform mà không tạo lại tài nguyên"
+      ],
+      "troubleshooting": [
+        "Replacement xuất hiện → dừng và kiểm tra immutable fields, địa chỉ cũ và ID thật"
+      ],
+      "reflection": "Khi nào chấp nhận drift thay vì luôn áp cấu hình cũ lên tài nguyên?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-24",
+      "title": "Quality gates và GitHub Actions",
+      "milestone": "M8",
+      "depends_on": [
+        "TPL-23",
+        "TPL-20",
+        "TPL-22"
+      ],
+      "learning_objectives": [
+        "Viết workflow kiểm tra Terraform và bảo vệ apply"
+      ],
+      "steps": [
+        "Tạo workflow chạy fmt, init -backend=false, validate và test mock theo từng root",
+        "Ghim Terraform và provider lockfile đã kiểm tra",
+        "Phân quyền workflow chỉ đọc ở pull request và thiết kế Workload Identity Federation cho plan tin cậy nếu triển khai",
+        "Lưu nội dung plan đã loại thông tin nhạy cảm, apply chỉ từ môi trường được phê duyệt"
+      ],
+      "deliverables": [
+        "Workflow và ma trận quyền CI"
+      ],
+      "acceptance_criteria": [
+        "Thay đổi format sai làm job fail, sửa format làm job pass và pull request ngoài không được cấp cloud credentials"
+      ],
+      "verification": [
+        "Chạy các lệnh CI tại local, sau đó xác nhận workflow summary khi có repo"
+      ],
+      "estimated_hours": 2.5,
+      "labels": [
+        "terraform",
+        "guided",
+        "m8"
+      ],
+      "knowledge": [
+        "Quality gates và GitHub Actions",
+        "Viết workflow kiểm tra Terraform và bảo vệ apply"
+      ],
+      "troubleshooting": [
+        "Kiểm tra terraform test có mock provider trước khi cho workflow chạy không credential"
+      ],
+      "reflection": "Vì sao file plan cần bảo vệ tương tự state?",
+      "kind": "lab",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    },
+    {
+      "id": "TPL-25",
+      "title": "Diễn tập dựng, quan sát và dọn hệ thống",
+      "milestone": "M8",
+      "depends_on": [
+        "TPL-07",
+        "TPL-16",
+        "TPL-18",
+        "TPL-20",
+        "TPL-22",
+        "TPL-24"
+      ],
+      "learning_objectives": [
+        "Dựng lại các root từ bản checkout mới và chứng minh tín hiệu hoạt động"
+      ],
+      "steps": [
+        "Chạy từng root theo docs/runbook.md và lưu plan",
+        "Demo route 200, log 503 và incident",
+        "Tái hiện truy vấn Cloud SQL và luồng Pub/Sub → Dataflow → BigQuery, Filestore chạy theo phiên nếu không đủ quota",
+        "Xuất bằng chứng rồi dọn theo thứ tự controller trước, hạ tầng sau",
+        "Kiểm tra tài nguyên còn lại và chi phí sau độ trễ Billing"
+      ],
+      "deliverables": [
+        "Báo cáo demo, bằng chứng và bảng đối soát dọn tài nguyên"
+      ],
+      "acceptance_criteria": [
+        "Chạy lại được kịch bản demo trong phạm vi khai báo, không còn tài nguyên tính giờ của phiên lab trừ ngoại lệ báo rõ"
+      ],
+      "verification": [
+        "Đối chiếu terminal job, forwarding rule, bucket, PVC/disk, SQL, Filestore, NAT và GKE theo docs/runbook.md"
+      ],
+      "estimated_hours": 4.0,
+      "labels": [
+        "terraform",
+        "guided",
+        "m8"
+      ],
+      "knowledge": [
+        "Diễn tập dựng, quan sát và dọn hệ thống",
+        "Dựng lại các root từ bản checkout mới và chứng minh tín hiệu hoạt động"
+      ],
+      "troubleshooting": [
+        "Terraform báo state sạch nhưng GCP còn tài nguyên → đối chiếu tài nguyên controller và lifecycle Retain"
+      ],
+      "reflection": "Nếu quota chỉ đủ một hệ thống con, anh sẽ chọn thứ tự demo nào và ghi rõ giới hạn ra sao?",
+      "kind": "release",
+      "verification_status": "draft/unverified",
+      "verification_evidence": null
+    }
+  ]
+}

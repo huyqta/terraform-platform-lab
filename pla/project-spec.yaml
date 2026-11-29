@@ -1,0 +1,68 @@
+project_id: terraform-platform-lab
+content_language: vi
+mode: guided
+schedule_weeks: 8–10
+weekly_hours: 6–8
+estimated_issue_hours: 58.0
+lab_region_default: us-central1
+gke_mode: Standard zonal
+billing:
+  available_trial_credit_usd_reported: 300
+  working_target_usd: 200
+  reserve_usd: 100
+  requires_actual_balance_expiration_and_quota_check: true
+outcome: Viết Terraform để tạo, quan sát, kiểm chứng, diễn tập lỗi và dọn tài nguyên
+  Google Cloud.
+coverage:
+  Terraform:
+  - TPL-01
+  - TPL-03
+  - TPL-05
+  - TPL-08
+  - TPL-23
+  - TPL-24
+  Cloud Storage:
+  - TPL-04
+  - TPL-05
+  - TPL-07
+  IAM:
+  - TPL-06
+  - TPL-11
+  - TPL-16
+  - TPL-24
+  KMS:
+  - TPL-07
+  VPC:
+  - TPL-08
+  Cloud NAT:
+  - TPL-09
+  Artifact Registry:
+  - TPL-10
+  GKE, Cluster, Node Pool:
+  - TPL-11
+  Pod, Deployment, Service, Lens:
+  - TPL-12
+  Cloud Load Balancing và Service LoadBalancer:
+  - TPL-13
+  Ingress:
+  - TPL-14
+  Gateway:
+  - TPL-15
+  Cloud SQL:
+  - TPL-16
+  Persistent Disk:
+  - TPL-17
+  Filestore:
+  - TPL-18
+  Cloud Logging:
+  - TPL-19
+  Cloud Monitoring:
+  - TPL-20
+  Pub/Sub:
+  - TPL-21
+  - TPL-22
+  BigQuery:
+  - TPL-21
+  - TPL-22
+  Dataflow:
+  - TPL-22
