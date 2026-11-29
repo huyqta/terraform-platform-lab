@@ -8,9 +8,21 @@ Viết resource Google có quyền truy cập riêng tư. Xem [nền tảng và 
 ## Thực hành
 
 1. Mở starter/02-bucket, điền terraform.tfvars từ file mẫu.
+
+   Mở [starter/02-bucket](../starter/02-bucket) và tạo bản sao thư mục cho phiên lab. Chạy `cp terraform.tfvars.example terraform.tfvars` trong bản sao. Tệp `.tfvars` cấp giá trị cho các `variable` đã khai báo. Điền Project ID từ TPL-02, region và tên bucket chữ thường có hậu tố riêng, ví dụ `tpl-hoc-20261129-abc123`. Tên bucket phải duy nhất trên toàn bộ Cloud Storage. Bật API như hướng dẫn [môi trường](../docs/environment.md). Đọc block resource mẫu và viết lại từng trường trước khi chạy: `location`, IAM cấp bucket và chặn truy cập công khai.
+
 2. Chạy thử terraform test rồi mới lập plan cloud.
+
+   Chạy `terraform init -input=false`, `terraform validate` và `terraform test`. Mẫu kiểm tra dùng Google provider giả lập, nên nó kiểm tra chính sách trong cấu hình mà không tạo bucket. Sau khi pass, chạy `terraform plan -out=lab.tfplan`. Ở lần đầu, tìm **1 to add** với đúng tên, vùng và cấu hình riêng tư. Tên project sai, lỗi quyền hoặc cảnh báo ngoài phạm vi là dấu hiệu cần xử lý trước khi apply.
+
 3. Cloud apply, tải tệp marker giả và đọc lại.
+
+   Chạy `terraform apply lab.tfplan` với plan vừa đọc. Gán `LAB_BUCKET` từ output theo đoạn lệnh bên dưới, tạo `marker.txt` chỉ có một dòng chữ giả, tải lên rồi đọc lại bằng `gcloud storage cat`. Đây là bài kiểm chứng đối tượng thực. So nội dung đọc với tệp local và chạy `gcloud storage buckets describe "gs://$LAB_BUCKET"` để xem bucket vừa tạo.
+
 4. Xóa đúng marker rồi destroy, xác nhận bucket lab biến mất.
+
+   Xóa đúng `marker.txt` trên bucket lab như lệnh bên dưới. Xem `gcloud storage ls "gs://$LAB_BUCKET"` và bảo đảm không còn object cần giữ. Chạy plan dọn rồi xác nhận nó xóa đúng một bucket trước khi apply. Dùng `describe` với cùng tài khoản để kiểm tra bucket không còn tồn tại. `force_destroy = false` sẽ ngăn xóa khi bucket còn dữ liệu. Giữ bản ghi đầu ra đã che tên project, chỉ commit cấu hình mẫu chứ không commit state, plan hoặc `.tfvars` thật.
+
 
 Dùng `starter/02-bucket`. Điền tên bucket duy nhất và đúng project lab vào `terraform.tfvars`. Đặt biến shell tương ứng cho bước đối chiếu. Dùng nội dung giả cho marker. `force_destroy = false` khiến bài dọn bị chặn nếu còn object, giúp anh phát hiện thao tác thiếu.
 
